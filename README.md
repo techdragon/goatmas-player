@@ -20,15 +20,17 @@ The PKGBUILD is a self-contained VCS package (`goatmas-player-git`): makepkg fet
 
 Build, install and import were tested in a `manjaroarm/manjaro-aarch64-base` container (arm-stable: Python 3.11, mpv 0.37, python-mpv 1.0.5, PyQt6 6.6).
 
-### A current yt-dlp is required
+### yt-dlp version
 
-Manjaro ARM's packaged yt-dlp (2023.12.30 in arm-stable when tested) can no longer read YouTube: it fails with "No video formats found". Check with `yt-dlp --version`, and if it is that old install a current one for your user:
+YouTube regularly breaks older yt-dlp releases, and the player can only load what yt-dlp can resolve. `makepkg` checks this for you: `prepare()` stops the build if the yt-dlp that would be used is older than 2026.10.26 (the oldest release this was tested with) and prints the fix:
 
 ```sh
 python -m pip install --user --break-system-packages -U yt-dlp
 ```
 
-That puts it at `~/.local/bin/yt-dlp`, which the player uses automatically in preference to the system copy (it logs which one at startup). Re-run the same command when YouTube breaks things again. `--ytdl-path PATH` points at any other copy. yt-dlp warns that no JavaScript runtime (deno) is installed; live streams resolved without one when tested.
+That puts a current copy at `~/.local/bin/yt-dlp`. Both the build check and the player look there first and fall back to the system copy (the player logs which one at startup); `--ytdl-path PATH` points the player at any other copy. If the system package is new enough, nothing extra is needed.
+
+The `mpv>=0.37` and `python-mpv>=1.0` floors in the PKGBUILD are likewise the oldest versions tested, not proven minimums.
 
 ### Without installing
 

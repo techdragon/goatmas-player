@@ -20,7 +20,12 @@ license=('unknown')
 # it is the binding the app prefers and what Plasma 6 already has Qt for; on
 # Plasma 5 it only pulls in qt6-base alongside Qt 5. To run on PyQt5 only,
 # swap the two entries (or install python-pyqt5 and set GOATMAS_QT=5).
-depends=('python' 'mpv' 'yt-dlp' 'python-mpv' 'python-pyqt6')
+#
+# Version floors are the oldest releases this was actually run against, not
+# proven minimums. yt-dlp is deliberately unversioned here: a newer per-user
+# copy also satisfies the app, so prepare() checks the copy that will be used.
+depends=('python' 'mpv>=0.37' 'yt-dlp' 'python-mpv>=1.0' 'python-pyqt6')
+_ytdlp_min=2026.10.26
 makedepends=('git' 'python-build' 'python-installer' 'python-setuptools' 'python-wheel')
 optdepends=('python-pyqt5: alternative Qt binding (used when PyQt6 is missing or GOATMAS_QT=5)')
 provides=("$_pkgname")
@@ -33,6 +38,22 @@ pkgver() {
   local base
   base=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' goatmas_player/__init__.py)
   printf '%s.r%s.g%s' "$base" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  # YouTube breaks old yt-dlp releases, so fail here with a fix rather than at
+  # first launch. Same lookup as the app: ~/.local/bin first, then PATH.
+  local ytdlp="$HOME/.local/bin/yt-dlp" have
+  [[ -x $ytdlp ]] || ytdlp=$(command -v yt-dlp)
+  have=$("$ytdlp" --version)
+  if (( $(vercmp "$have" "$_ytdlp_min") < 0 )); then
+    error "yt-dlp %s (%s) is older than %s, the oldest release tested against YouTube." \
+      "$have" "$ytdlp" "$_ytdlp_min"
+    plain "Install a current copy for your user, then run makepkg again:"
+    plain "  python -m pip install --user --break-system-packages -U yt-dlp"
+    return 1
+  fi
+  msg2 "yt-dlp %s (%s)" "$have" "$ytdlp"
 }
 
 build() {
