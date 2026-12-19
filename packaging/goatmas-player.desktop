@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Version=1.1
+Name=Goatmas Player
+GenericName=Livestream Player
+Comment=Play one YouTube livestream and keep it live
+Exec=goatmas-player
+Icon=video-television
+Terminal=false
+Categories=AudioVideo;Video;Player;Qt;KDE;
+Keywords=youtube;livestream;stream;mpv;
+StartupNotify=true
+StartupWMClass=goatmas-player
+Actions=Fullscreen;
+
+[Desktop Action Fullscreen]
+Name=Fullscreen
+Exec=goatmas-player --fullscreen

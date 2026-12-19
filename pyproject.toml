@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goatmas-player"
+description = "Single-purpose YouTube livestream player that stays live (Qt + libmpv)"
+readme = "README.md"
+requires-python = ">=3.9"
+dynamic = ["version"]
+# No hard dependencies on purpose. The app needs python-mpv (plus the libmpv
+# shared library and yt-dlp on PATH) and either PyQt6 or PyQt5. "One of two
+# Qt bindings" cannot be expressed here, and on the target system (Manjaro
+# ARM) all of them come from distro packages; see PKGBUILD for the list.
+dependencies = []
+
+[project.scripts]
+goatmas-player = "goatmas_player.app:main"
+
+[tool.setuptools]
+packages = ["goatmas_player"]
+
+[tool.setuptools.dynamic]
+version = { attr = "goatmas_player.__version__" }
